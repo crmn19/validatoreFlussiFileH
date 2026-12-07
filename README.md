@@ -7,6 +7,8 @@ Pacchetto Laravel per controllare i file del **Flusso H della Regione Campania**
 
 Il validatore controlla struttura e lunghezza dei record, campi obbligatori, date, importi, codici configurati, progressivi, corrispondenza tra H1 e H2 e totali di chiusura. Al termine genera un report Excel con il riepilogo e il dettaglio degli errori trovati.
 
+Le date valorizzate in H1 e H2 devono essere nel formato `GGMMAAAA`, con anno tra 1900 e 2099, come per il campo `anno`. Un refuso come `01010026` al posto di `01012026` viene segnalato come errore grave nel report, senza correggere automaticamente il dato.
+
 ## Requisiti
 
 - PHP 7.3 o successivo;
@@ -25,6 +27,8 @@ php artisan serve
 ```
 
 Aprire quindi [http://127.0.0.1:8000/validatore/flussi-h](http://127.0.0.1:8000/validatore/flussi-h). Dalla pagina si caricano insieme il file H1 e il file H2; il risultato viene scaricato in formato `.xlsx`.
+
+Il caricamento accetta file di testo non compressi `.h1` per H1 e `.h2` per H2, oppure `.txt`. Gli archivi ZIP e i file binari vengono rifiutati dal server anche se trascinati o rinominati con un'estensione ammessa.
 
 ## Installazione in un altro progetto Laravel
 

@@ -56,6 +56,15 @@
         .flussi-h-validator .upload.has-file .upload-hint { display: flex; }
         .flussi-h-validator .upload-hint svg { width: 15px; height: 15px; flex: 0 0 auto; }
         .flussi-h-validator .errors { margin: 0 28px; padding: 15px 18px; border-left: 4px solid var(--error); border-radius: 8px; color: #7e2020; background: #fff0f0; }
+        .flussi-h-validator .upload-error { margin: 8px 3px 0; color: var(--error); font-size: .82em; white-space: pre-line; }
+        .flussi-h-validator .upload-dialog { width: min(440px, calc(100% - 40px)); box-sizing: border-box; overflow: hidden; padding: 28px; border: 0; border-radius: 14px; color: var(--ink); background: #fff; box-shadow: 0 20px 70px rgba(0, 0, 0, .25); }
+        /* Simbolo di attenzione decorativo sullo sfondo, dietro testo e pulsante. */
+        .flussi-h-validator .upload-dialog::before { content: '!'; position: absolute; top: -18px; right: -18px; display: flex; width: 170px; height: 170px; box-sizing: border-box; align-items: center; justify-content: center; border: 10px solid currentColor; border-radius: 50%; color: var(--charcoal); opacity: .08; font-size: 130px; font-weight: 800; line-height: 1; pointer-events: none; }
+        .flussi-h-validator .upload-dialog > * { position: relative; z-index: 1; }
+        .flussi-h-validator .upload-dialog::backdrop { background: rgba(25, 16, 26, .55); }
+        .flussi-h-validator .upload-dialog h3 { margin: 0 0 12px; color: var(--charcoal); font-size: 1.3em; }
+        .flussi-h-validator .upload-dialog p { margin: 0 0 24px; line-height: 1.6; white-space: pre-line; }
+        .flussi-h-validator .upload-dialog button { min-width: 0; min-height: 44px; padding: 10px 20px; font-size: .95em; float: right; }
         .flussi-h-validator .actions { display: flex; justify-content: flex-end; gap: 20px; align-items: center; margin-top: 24px; }
         .flussi-h-validator .options-section { margin-top: 48px; padding: 18px 20px 20px; border: 1px solid #e1e8f0; border-radius: 12px; background: #fff; }
         .flussi-h-validator--embedded .options-section { margin-top: 8px; }
@@ -151,7 +160,7 @@
                 <div class="grid">
                     <div class="upload-field">
                     <label class="upload" data-drop-zone>
-                        <input type="file" name="h1" accept=".h1,.txt,text/plain" aria-label="Seleziona o trascina il file H1 / ANA" required>
+                        <input type="file" name="h1" accept=".h1,.txt" aria-describedby="h1-upload-error" aria-label="Seleziona o trascina il file H1 / ANA" required>
                         <span class="upload-head">
                             <span class="upload-icon-wrap"><svg class="upload-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4h11l8 8v22a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M23 4v9h8"/><circle cx="20" cy="22" r="3.2"/><path d="M14.5 31c.7-3.2 2.5-4.8 5.5-4.8s4.8 1.6 5.5 4.8"/></svg></span>
                             <span class="upload-title"><strong>H1 · ANA</strong><small>Dati anagrafici</small></span>
@@ -169,7 +178,7 @@
                     </div>
                     <div class="upload-field">
                     <label class="upload" data-drop-zone>
-                        <input type="file" name="h2" accept=".h2,.txt,text/plain" aria-label="Seleziona o trascina il file H2 / SAN" required>
+                        <input type="file" name="h2" accept=".h2,.txt" aria-describedby="h2-upload-error" aria-label="Seleziona o trascina il file H2 / SAN" required>
                         <span class="upload-head">
                             <span class="upload-icon-wrap"><svg class="upload-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4h11l8 8v22a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M23 4v9h8"/><path d="M20 18v10M15 23h10"/></svg></span>
                             <span class="upload-title"><strong>H2 · SAN</strong><small>Dati sanitari</small></span>
@@ -234,6 +243,11 @@
             </form>
         </section>
     </main>
+    <dialog class="upload-dialog" data-upload-dialog aria-labelledby="upload-dialog-title" aria-describedby="upload-dialog-message">
+        <h3 id="upload-dialog-title">File non ammesso</h3>
+        <p id="upload-dialog-message" data-upload-dialog-message></p>
+        <button type="button" data-upload-dialog-close autofocus>Ho capito</button>
+    </dialog>
     </div>
     <script>
         var validator = document.querySelector('.flussi-h-validator');
@@ -241,6 +255,30 @@
         var reportCheckbox = validator && validator.querySelector('input[name="include_warnings"]');
         var validationForm = validator && validator.querySelector('form');
         var downloadStatus = validator && validator.querySelector('[data-download-status]');
+        var uploadDialog = validator && validator.querySelector('[data-upload-dialog]');
+        var uploadErrorInput = null;
+
+        // Il dialog nativo gestisce il focus nel modale e la chiusura con Esc.
+        // Lo stesso messaggio viene mostrato per gli errori locali e del server.
+        function showUploadError(message, input) {
+            uploadErrorInput = input || null;
+            if (uploadDialog && typeof uploadDialog.showModal === 'function') {
+                uploadDialog.querySelector('[data-upload-dialog-message]').textContent = message;
+                if (!uploadDialog.open) uploadDialog.showModal();
+            } else {
+                window.alert(message);
+            }
+        }
+
+        if (uploadDialog) {
+            uploadDialog.querySelector('[data-upload-dialog-close]').addEventListener('click', function () {
+                uploadDialog.close();
+            });
+            uploadDialog.addEventListener('close', function () {
+                if (uploadErrorInput) uploadErrorInput.focus();
+                uploadErrorInput = null;
+            });
+        }
 
         function updateFileCount() {
             if (!validator || !fileCount) return;
@@ -311,6 +349,10 @@
                             Object.keys(errorPayload.errors).forEach(function (key) {
                                 messages = messages.concat(errorPayload.errors[key]);
                             });
+                            if (errorPayload.errors.h1 || errorPayload.errors.h2) {
+                                var field = errorPayload.errors.h1 ? 'h1' : 'h2';
+                                showUploadError(messages.join(' '), validationForm.querySelector('input[name="' + field + '"]'));
+                            }
                         }
                         throw new Error(messages.length ? messages.join(' ') : 'Non è stato possibile completare la validazione. Riprova.');
                     }
@@ -354,6 +396,12 @@
         document.querySelectorAll('.flussi-h-validator [data-drop-zone]').forEach(function (zone) {
             var input = zone.querySelector('input[type="file"]');
             var name = zone.querySelector('.file-name');
+            var fileError = document.createElement('p');
+            fileError.id = input.name + '-upload-error';
+            fileError.className = 'upload-error';
+            fileError.setAttribute('role', 'alert');
+            fileError.hidden = true;
+            zone.parentNode.insertBefore(fileError, zone.nextSibling);
 
             function showFile(file) {
                 name.textContent = file ? file.name : '';
@@ -361,8 +409,22 @@
             }
 
             input.addEventListener('change', function () {
+                // change viene eseguito sia da Sfoglia sia dopo il drop: accept
+                // da solo non impedisce di trascinare un archivio nell'input.
+                var file = input.files && input.files[0];
+                var extension = file ? file.name.split('.').pop().toLowerCase() : '';
+                var invalid = Boolean(file && extension !== input.name && extension !== 'txt');
+                var message = invalid
+                    ? 'Seleziona un file di testo .' + input.name + '\nGli archivi ZIP non sono ammessi.'
+                    : '';
+                if (invalid) input.value = '';
+                input.setCustomValidity(message);
+                input.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+                fileError.textContent = message;
+                fileError.hidden = !invalid;
                 showFile(input.files && input.files[0]);
                 updateFileCount();
+                if (invalid) showUploadError(message, input);
             });
             zone.addEventListener('dragover', function (event) {
                 event.preventDefault();

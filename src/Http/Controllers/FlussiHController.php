@@ -5,6 +5,7 @@ namespace FlussiH\Validator\Http\Controllers;
 use FlussiH\Validator\FlussiHValidator;
 use FlussiH\Validator\Reports\XlsxReportExporter;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Controller;
 
 final class FlussiHController extends Controller
@@ -48,8 +49,8 @@ final class FlussiHController extends Controller
     {
         $max = (int) config('flussi-h.web.max_upload_kb', 51200);
         $validated = $request->validate([
-            'h1' => ['required', 'file', 'max:'.$max],
-            'h2' => ['required', 'file', 'max:'.$max],
+            'h1' => ['bail', 'required', 'file', 'max:'.$max, $this->textFileRule('h1')],
+            'h2' => ['bail', 'required', 'file', 'max:'.$max, $this->textFileRule('h2')],
         ], [
             'h1.required' => 'Seleziona il file H1 / ANA.',
             'h2.required' => 'Seleziona il file H2 / SAN.',
@@ -75,5 +76,41 @@ final class FlussiHController extends Controller
             $filename,
             ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
         )->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Il filtro accept del browser non protegge trascinamenti e richieste dirette.
+     * Controlla estensione e contenuto prima di leggere i record o creare il report:
+     * anche uno ZIP rinominato .h1, .h2 o .txt deve essere rifiutato dal server.
+     */
+    private function textFileRule(string $extension): \Closure
+    {
+        return static function (string $attribute, UploadedFile $file, \Closure $fail) use ($extension): void {
+            $message = 'Seleziona un file di testo .'.$extension."\nGli archivi ZIP non sono ammessi.";
+            if (! in_array(strtolower($file->getClientOriginalExtension()), [$extension, 'txt'], true)) {
+                $fail($message);
+                return;
+            }
+
+            $handle = @fopen($file->getRealPath(), 'rb');
+            if ($handle === false) {
+                $fail($message);
+                return;
+            }
+            try {
+                // Legge a blocchi per non caricare tutto il file in memoria.
+                // I controlli binari intercettano anche le firme ZIP; tab e fine
+                // riga restano ammessi, così come i caratteri accentati del testo.
+                while (! feof($handle)) {
+                    $chunk = fread($handle, 8192);
+                    if ($chunk === false || preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', $chunk) === 1) {
+                        $fail($message);
+                        return;
+                    }
+                }
+            } finally {
+                fclose($handle);
+            }
+        };
     }
 }

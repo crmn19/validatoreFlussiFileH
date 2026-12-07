@@ -587,11 +587,26 @@ final class FlussiHValidator
         }
     }
 
+    /**
+     * Controlla le date valorizzate di H1 e H2 senza correggere il dato originale.
+     * L'anno deve rispettare l'intervallo 1900–2099 già previsto per il campo anno.
+     */
     private function validDate(ValidationResult $result, string $file, int $line, FieldDefinition $field, string $value, string $code): bool
     {
         $date = DateTimeImmutable::createFromFormat('!dmY', $value);
-        $valid = $date !== false && $date->format('dmY') === $value;
-        $this->expect($result, $file, $line, $field, $valid, $code, 'Data non valida; formato richiesto GGMMAAAA.');
+        // PHP accetta 01010026 come 1 gennaio dell'anno 26: serve un controllo
+        // esplicito sul secolo per intercettare il refuso 0026 al posto di 2026.
+        // Il confronto con la data riformattata rifiuta anche giorni inesistenti
+        // che PHP normalizza automaticamente, come il 31 febbraio.
+        $valid = preg_match('/^\d{4}(19|20)\d{2}$/D', $value) === 1
+            && $date !== false && $date->format('dmY') === $value;
+        if (! $valid) {
+            // Conserva valore rilevato e formato atteso per il dettaglio Excel.
+            // I codici delle date sono errori gravi nella configurazione predefinita.
+            $this->fieldIssue($result, $file, $line, $code,
+                'Data non valida; formato richiesto GGMMAAAA con anno compreso tra 1900 e 2099.',
+                $field, $value, 'GGMMAAAA; anno 1900–2099');
+        }
         return $valid;
     }
 
