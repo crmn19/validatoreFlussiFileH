@@ -74,7 +74,18 @@ final class FlussiHController extends Controller
         return response()->download(
             $report,
             $filename,
-            ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
+            [
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                // Il riepilogo usa tutti i risultati, anche se il report esclude gli avvertimenti.
+                'X-Flussi-H-Errors' => (string) $result->errorCount(),
+                'X-Flussi-H-Warnings' => (string) $result->warningCount(),
+                // ALL copre sia record mancanti sia campi diversi in record abbinati.
+                // Solo i primi (senza campo specifico) suggeriscono una coppia errata;
+                // gli altri restano errori gravi da correggere nel dettaglio.
+                'X-Flussi-H-Pair-Errors' => (string) count(array_filter($result->issues(), static function ($issue): bool {
+                    return $issue->code === 'ALL' && $issue->field === null;
+                })),
+            ],
         )->deleteFileAfterSend(true);
     }
 

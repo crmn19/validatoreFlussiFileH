@@ -604,8 +604,8 @@ final class FlussiHValidator
             // Conserva valore rilevato e formato atteso per il dettaglio Excel.
             // I codici delle date sono errori gravi nella configurazione predefinita.
             $this->fieldIssue($result, $file, $line, $code,
-                'Data non valida; formato richiesto GGMMAAAA con anno compreso tra 1900 e 2099.',
-                $field, $value, 'GGMMAAAA; anno 1900–2099');
+                'Data non valida; formato richiesto GGMMAAAA, ad esempio 01012026 (1 gennaio 2026).',
+                $field, $value, 'GGMMAAAA');
         }
         return $valid;
     }

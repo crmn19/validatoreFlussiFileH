@@ -2,7 +2,7 @@
 
 @push('style')
     <style>
-        .flussi-h-validator { --charcoal: #4C184E; --paper: #fff; --ink: #252b2d; --muted: #6c5a6d; --line: #4C184E; --success: #28a745; --error: #9a2d2d; color: var(--ink); font-size: 16px; line-height: 1.5; }
+        .flussi-h-validator { --charcoal: #4C184E; --paper: #fff; --ink: #252b2d; --muted: #6c5a6d; --line: #e1e8f0; --success: #28a745; --error: #9a2d2d; --info: #36a3f7; --info-ink: #155b91; --info-soft: #f0f8ff; color: var(--ink); font-size: 16px; line-height: 1.5; }
         /* Superficie bianca "sospesa", come il pannello di lavoro nell'interfaccia di riferimento. */
         .flussi-h-validator main { width: min(1400px, calc(100% - 32px)); margin: 48px auto; padding: 40px; border-radius: 6px; background: var(--paper); box-shadow: 0 10px 30px rgba(31, 40, 42, .08); box-sizing: border-box; }
         .flussi-h-validator .page-intro { margin: 0 0 24px; }
@@ -12,21 +12,22 @@
         .flussi-h-validator .card { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); box-shadow: 0 8px 24px rgba(31, 40, 42, .06); }
         .flussi-h-validator .card-head { display: flex; justify-content: space-between; gap: 18px; align-items: center; padding: 20px 28px; border-bottom: 1px solid var(--line); }
         .flussi-h-validator .card-head h2 { margin: 0; color: var(--charcoal); font-size: 2.35em; font-weight: 750; line-height: 1.2; letter-spacing: .025em; }
-        .flussi-h-validator .card-head p { margin: 4px 0 0; color: var(--muted); font-size: .86em; }
+        .flussi-h-validator .card-head p { margin: 4px 0 0; color: var(--ink); font-size: .86em; }
         .flussi-h-validator .required-files { flex: 0 0 auto; color: var(--muted); font-size: .82em; }
         .flussi-h-validator form { padding: 30px; }
         .flussi-h-validator .upload-step { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin: 0 0 22px; }
         .flussi-h-validator .upload-step-title { display: flex; min-width: 0; align-items: center; gap: 14px; color: var(--ink); font-size: 1em; font-weight: 700; }
         .flussi-h-validator .step-number { display: inline-flex; width: 42px; height: 42px; flex: 0 0 auto; justify-content: center; align-items: center; border-radius: 50%; color: #fff; background: var(--charcoal); font-size: .94em; font-weight: 700; }
-        .flussi-h-validator .file-count { flex: 0 0 auto; padding: 8px 14px; border-radius: 999px; color: #526276; background: #f1f5f9; font-size: .84em; font-weight: 650; }
+        .flussi-h-validator .file-count { flex: 0 0 auto; padding: 8px 14px; border-radius: 999px; color: var(--info-ink); background: var(--info-soft); font-size: .84em; font-weight: 650; }
         .flussi-h-validator .validator-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
         .flussi-h-validator .validator-main { min-width: 0; }
         .flussi-h-validator .validator-aside { display: flex; min-width: 0; flex-direction: column; gap: 16px; margin-top: 64px; }
         .flussi-h-validator .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
         .flussi-h-validator .upload { position: relative; display: flex; min-height: 270px; padding: 22px; flex-direction: column; justify-content: flex-start; align-items: stretch; border: 1px dashed #4C184E; border-radius: 14px; background: #fafafa; text-align: left; transition: .15s ease; }
         .flussi-h-validator .upload:hover, .flussi-h-validator .upload:focus-within, .flussi-h-validator .upload.is-dragging { border-color: #4C184E; background: #f5f2f6; }
-        .flussi-h-validator .upload.has-file { border: 1px solid var(--success); background: #f3fbf5; }
-        .flussi-h-validator .upload.has-file:hover, .flussi-h-validator .upload.has-file:focus-within, .flussi-h-validator .upload.has-file.is-dragging { border-color: #218838; background: #edf8f0; }
+        /* File selezionato indica solo la presenza del file, non la sua validità. */
+        .flussi-h-validator .upload.has-file { border: 1px solid #c9ddec; background: #f3f8fd; }
+        .flussi-h-validator .upload.has-file:hover, .flussi-h-validator .upload.has-file:focus-within, .flussi-h-validator .upload.has-file.is-dragging { border-color: var(--info); background: #edf5fc; }
         .flussi-h-validator .upload:focus-within { outline: 2px solid var(--charcoal); outline-offset: 3px; }
         .flussi-h-validator .upload input[type=file] { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
         .flussi-h-validator .upload-head { display: flex; min-width: 0; align-items: center; gap: 12px; }
@@ -44,14 +45,14 @@
         .flussi-h-validator .file-format strong { color: var(--charcoal); }
         .flussi-h-validator .drop-prompt { display: block; margin-bottom: 12px; color: var(--muted); font-size: .9em; line-height: 1.5; }
         .flussi-h-validator .browse-button { display: inline-block; padding: 8px 16px; border: 1px solid #4C184E; border-radius: 9px; color: #fff; background: #4C184E; font-size: .9em; font-weight: 700; }
-        .flussi-h-validator .file-selected { display: none; min-width: 0; align-items: center; gap: 12px; margin-top: auto; padding: 13px 14px; border: 1px solid #dce9df; border-radius: 11px; background: #fff; }
+        .flussi-h-validator .file-selected { display: none; min-width: 0; align-items: center; gap: 12px; margin-top: auto; padding: 13px 14px; border: 1px solid #e1e8f0; border-radius: 11px; background: #fff; }
         .flussi-h-validator .upload.has-file .upload-content { display: none; }
         .flussi-h-validator .upload.has-file .file-selected { display: flex; }
-        .flussi-h-validator .file-check { display: inline-flex; width: 42px; height: 42px; flex: 0 0 auto; justify-content: center; align-items: center; border-radius: 9px; color: var(--success); background: #d8f5e1; }
+        .flussi-h-validator .file-check { display: inline-flex; width: 42px; height: 42px; flex: 0 0 auto; justify-content: center; align-items: center; border-radius: 9px; color: var(--info-ink); background: #e0f0ff; }
         .flussi-h-validator .file-check svg { width: 22px; height: 22px; }
         .flussi-h-validator .file-selected-copy { min-width: 0; }
         .flussi-h-validator .file-name { max-width: 100%; overflow-wrap: anywhere; color: var(--ink); font-size: .88em; font-weight: 650; }
-        .flussi-h-validator .file-selected small { color: #218838; }
+        .flussi-h-validator .file-selected small { color: var(--info-ink); }
         .flussi-h-validator .upload-hint { display: none; margin: 12px 2px 0; align-items: center; gap: 6px; color: var(--charcoal); font-size: .8em; font-weight: 650; }
         .flussi-h-validator .upload.has-file .upload-hint { display: flex; }
         .flussi-h-validator .upload-hint svg { width: 15px; height: 15px; flex: 0 0 auto; }
@@ -75,20 +76,29 @@
         .flussi-h-validator .summary-card { padding: 18px; border: 1px solid #e1e8f0; border-radius: 12px; background: #fff; }
         .flussi-h-validator .summary-title { margin: 0 0 14px; color: var(--ink); font-size: 1em; font-weight: 700; }
         .flussi-h-validator .summary-files { display: flex; flex-direction: column; gap: 12px; }
-        .flussi-h-validator .summary-file { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 8px; align-items: center; color: var(--muted); font-size: .78em; }
+        .flussi-h-validator .summary-file { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 8px; align-items: center; color: var(--ink); font-size: .78em; }
         .flussi-h-validator .summary-file-icon { display: inline-flex; width: 16px; height: 16px; justify-content: center; align-items: center; border: 1.5px solid #b8c3d1; border-radius: 50%; color: transparent; }
         .flussi-h-validator .summary-file-icon svg { display: none; width: 11px; height: 11px; }
-        .flussi-h-validator .summary-file.is-ready .summary-file-icon { border-color: var(--success); color: #fff; background: var(--success); }
+        .flussi-h-validator .summary-file.is-ready .summary-file-icon { border-color: var(--info-ink); color: #fff; background: var(--info-ink); }
         .flussi-h-validator .summary-file.is-ready .summary-file-icon svg { display: block; }
-        .flussi-h-validator .summary-file.is-ready [data-summary-state] { color: var(--success); font-weight: 700; }
-        .flussi-h-validator .summary-file-label { color: #526276; }
+        .flussi-h-validator .summary-file.is-ready [data-summary-state] { color: var(--info-ink); font-weight: 700; }
+        .flussi-h-validator .summary-file-label { color: var(--ink); }
         .flussi-h-validator .summary-divider { height: 1px; margin: 14px 0; background: #e7ebf0; }
-        .flussi-h-validator .summary-detail { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; color: var(--muted); font-size: .76em; }
+        .flussi-h-validator .summary-detail { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; color: var(--ink); font-size: .76em; }
         .flussi-h-validator .summary-detail strong { color: var(--ink); font-weight: 650; text-align: right; }
+        .flussi-h-validator .summary-detail strong.is-error { color: var(--error); }
+        .flussi-h-validator .summary-detail strong.is-warning { color: #885900; }
+        .flussi-h-validator .summary-detail strong.is-success { color: #218838; }
+        .flussi-h-validator .pair-warning { margin: 14px 0 0; padding: 12px; border-left: 3px solid var(--error); border-radius: 6px; color: #7e2020; background: #fff0f0; font-size: .8em; line-height: 1.5; }
+        .flussi-h-validator .pair-warning strong { display: block; margin-bottom: 4px; }
+        .flussi-h-validator .pair-warning[hidden] { display: none; }
         .flussi-h-validator .summary-card .actions { margin-top: 18px; }
         .flussi-h-validator .summary-card button { width: 100%; min-width: 0; min-height: 48px; padding: 12px 14px; font-size: .9em; }
+        .flussi-h-validator .summary-card .button-step { display: inline-flex; width: 23px; height: 23px; flex: 0 0 auto; align-items: center; justify-content: center; border: 1px solid currentColor; border-radius: 50%; font-size: .8em; font-weight: 700; line-height: 1; }
         .flussi-h-validator .summary-hint { margin: 10px 0 0; color: var(--muted); font-size: .73em; text-align: center; }
-        .flussi-h-validator .download-status { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; color: #236b3d; background: #eef9f1; font-size: .78em; line-height: 1.45; }
+        .flussi-h-validator .download-status { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; color: var(--info-ink); background: var(--info-soft); font-size: .78em; line-height: 1.45; }
+        .flussi-h-validator .download-status.is-success { color: #236b3d; background: #eef9f1; }
+        .flussi-h-validator .download-status.is-warning { color: #885900; background: #fff8e6; }
         .flussi-h-validator .download-status.is-error { color: #7e2020; background: #fff0f0; }
         .flussi-h-validator .download-status[hidden] { display: none; }
         .flussi-h-validator .aside-note { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 13px; border: 1px solid #eaddec; border-radius: 10px; color: var(--muted); background: #faf7fb; font-size: .78em; line-height: 1.5; }
@@ -100,10 +110,16 @@
         .flussi-h-validator button:hover { box-shadow: 0 7px 18px rgba(76, 24, 78, .28); transform: translateY(-1px); }
         .flussi-h-validator button:active { box-shadow: 0 3px 8px rgba(76, 24, 78, .2); transform: translateY(0); }
         .flussi-h-validator button:focus-visible { outline: 3px solid var(--charcoal); outline-offset: 3px; }
+        .flussi-h-validator button:disabled { color: #5e6570; background: #e2e5e9; box-shadow: none; cursor: not-allowed; transform: none; }
+        .flussi-h-validator .summary-card button[aria-busy="true"]::before { content: ''; width: 16px; height: 16px; flex: 0 0 auto; border: 2px solid #b5bbc4; border-top-color: var(--charcoal); border-radius: 50%; animation: validator-spin .8s linear infinite; }
+        .flussi-h-validator .summary-card button[aria-busy="true"] svg { display: none; }
+        .flussi-h-validator .summary-card button[aria-busy="true"] .button-step { display: none; }
+        @keyframes validator-spin { to { transform: rotate(360deg); } }
         .flussi-h-validator button svg { width: 18px; height: 18px; flex: 0 0 auto; }
-        @keyframes validator-ready-pulse { 0%, 100% { background: var(--charcoal); box-shadow: 0 5px 14px rgba(76, 24, 78, .28); } 50% { background: var(--success); box-shadow: 0 0 0 4px rgba(40, 167, 69, .16), 0 7px 20px rgba(40, 167, 69, .35); } }
-        .flussi-h-validator .summary-card button.is-ready { animation: validator-ready-pulse 1.8s ease-in-out infinite; }
-        @media (prefers-reduced-motion: reduce) { .flussi-h-validator .summary-card button.is-ready { animation: none; background: var(--success); box-shadow: 0 5px 14px rgba(40, 167, 69, .28); } }
+        .flussi-h-validator .summary-card button.is-ready { box-shadow: 0 5px 14px rgba(76, 24, 78, .28); }
+        @media (prefers-reduced-motion: reduce) {
+            .flussi-h-validator .summary-card button[aria-busy="true"]::before { animation: none; }
+        }
         .flussi-h-validator footer { display: flex; justify-content: center; align-items: center; gap: 9px; margin-top: 24px; color: #718074; font-size: .75em; }
         .flussi-h-validator .footer-logo img { display: block; width: 125px; height: auto; }
         .flussi-h-validator--embedded { margin-top: 0; }
@@ -224,11 +240,22 @@
                         </div>
                         <div class="summary-divider"></div>
                         <div class="summary-detail"><span>Report</span><strong data-report-option>Solo errori gravi</strong></div>
-                        <div class="summary-detail"><span>Esito</span><strong>Report Excel (.xlsx)</strong></div>
+                        <div role="status" aria-live="polite" aria-atomic="true">
+                            <div class="summary-detail"><span>Esito</span><strong data-validation-outcome>Da validare</strong></div>
+                            <div data-validation-counts hidden>
+                                <div class="summary-detail"><span>Errori gravi</span><strong data-validation-errors></strong></div>
+                                <div class="summary-detail"><span>Avvertimenti non gravi</span><strong data-validation-warnings></strong></div>
+                            </div>
+                        </div>
+                        <div class="pair-warning" data-pair-warning role="alert" hidden>
+                            <strong>H1 e H2 non sono allineati.</strong>
+                            Alcuni record non corrispondono. Verifica di aver selezionato i file della stessa coppia. Puoi sostituire i file oppure esportare il report per vedere il dettaglio.
+                        </div>
                         <div class="actions">
-                            <button type="submit">
-                                <span>Avvia validazione</span>
-                                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10h12M10 4.5l5.5 5.5-5.5 5.5"/></svg>
+                            <button type="submit" disabled>
+                                <span class="button-step" data-action-step aria-hidden="true">3</span>
+                                <span data-action-label>Avvia validazione</span>
+                                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path data-action-icon d="M3.5 10h12M10 4.5l5.5 5.5-5.5 5.5"/></svg>
                             </button>
                         </div>
                         <p class="summary-hint" data-summary-hint>Carica entrambi i file per avviare la validazione.</p>
@@ -236,7 +263,7 @@
                     </section>
                     <div class="aside-note" role="note">
                         <svg class="aside-note-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.2 16 4.4v4.4c0 4-2.5 7.1-6 9-3.5-1.9-6-5-6-9V4.4l6-2.2Z"/></svg>
-                        <span class="aside-note-copy">I file vengono elaborati durante la richiesta e non sono archiviati dal software.</span>
+                        <span class="aside-note-copy">I file vengono elaborati durante la richiesta e non vengono archiviati dal software.</span>
                     </div>
                 </aside>
                 </div>
@@ -257,6 +284,56 @@
         var downloadStatus = validator && validator.querySelector('[data-download-status]');
         var uploadDialog = validator && validator.querySelector('[data-upload-dialog]');
         var uploadErrorInput = null;
+        var validationRevision = 0;
+        var preparedReport = null;
+        var validationInProgress = false;
+
+        // I conteggi appartengono alla coppia appena validata: vengono cancellati
+        // quando cambia un file, evitando di mostrare un esito relativo ai file precedenti.
+        function resetValidationSummary() {
+            validationRevision++;
+            preparedReport = null;
+            validationInProgress = false;
+            if (downloadStatus) downloadStatus.hidden = true;
+            var button = validationForm && validationForm.querySelector('.summary-card button');
+            if (button) {
+                button.removeAttribute('aria-busy');
+                button.querySelector('[data-action-label]').textContent = 'Avvia validazione';
+                button.querySelector('[data-action-step]').textContent = '3';
+            }
+            var outcome = validator && validator.querySelector('[data-validation-outcome]');
+            var counts = validator && validator.querySelector('[data-validation-counts]');
+            if (outcome) {
+                outcome.textContent = 'Da validare';
+                outcome.classList.remove('is-error', 'is-warning', 'is-success');
+            }
+            if (counts) counts.hidden = true;
+            var pairWarning = validator && validator.querySelector('[data-pair-warning]');
+            if (pairWarning) pairWarning.hidden = true;
+        }
+
+        function showValidationSummary(errors, warnings) {
+            var outcome = validator && validator.querySelector('[data-validation-outcome]');
+            var counts = validator && validator.querySelector('[data-validation-counts]');
+            if (!outcome || !counts) return;
+            outcome.textContent = errors > 0 ? 'Non valido' : (warnings > 0 ? 'Valido con avvertimenti' : 'Valido: nessun errore');
+            outcome.classList.remove('is-error', 'is-warning', 'is-success');
+            outcome.classList.add(errors > 0 ? 'is-error' : (warnings > 0 ? 'is-warning' : 'is-success'));
+            validator.querySelector('[data-validation-errors]').textContent = String(errors);
+            validator.querySelector('[data-validation-warnings]').textContent = String(warnings);
+            counts.hidden = false;
+            // Il messaggio comunica l'esito dei controlli, non soltanto la fine della richiesta.
+            if (downloadStatus) {
+                downloadStatus.hidden = false;
+                downloadStatus.classList.remove('is-error', 'is-warning', 'is-success');
+                downloadStatus.classList.add(errors > 0 ? 'is-error' : (warnings > 0 ? 'is-warning' : 'is-success'));
+                downloadStatus.textContent = errors > 0
+                    ? (errors === 1 ? 'Trovato 1 errore grave.' : 'Trovati ' + errors + ' errori gravi.') + ' Scarica il report per individuare i dati da correggere.'
+                    : (warnings > 0
+                        ? 'Nessun errore grave. ' + (warnings === 1 ? 'È presente 1 avvertimento.' : 'Sono presenti ' + warnings + ' avvertimenti.')
+                        : 'Nessun errore o avvertimento rilevato.');
+            }
+        }
 
         // Il dialog nativo gestisce il focus nel modale e la chiusura con Esc.
         // Lo stesso messaggio viene mostrato per gli errori locali e del server.
@@ -289,7 +366,17 @@
             });
             fileCount.textContent = selected + ' di 2 caricati';
             var validateButton = validator.querySelector('.summary-card button');
-            if (validateButton) validateButton.classList.toggle('is-ready', selected === 2);
+            if (validateButton) {
+                validateButton.disabled = selected !== 2 || validationInProgress;
+                validateButton.classList.toggle('is-ready', selected === 2 && !validationInProgress);
+                validateButton.querySelector('[data-action-label]').textContent = validationInProgress
+                    ? 'Elaborazione…' : (preparedReport ? 'Esporta report Excel' : 'Avvia validazione');
+                validateButton.querySelector('[data-action-step]').textContent = preparedReport ? '4' : '3';
+                var actionIcon = validateButton.querySelector('[data-action-icon]');
+                if (actionIcon) actionIcon.setAttribute('d', preparedReport && !validationInProgress
+                    ? 'M10 2.5v10m-4-4 4 4 4-4M3.5 13v4h13v-4'
+                    : 'M3.5 10h12M10 4.5l5.5 5.5-5.5 5.5');
+            }
 
             ['h1', 'h2'].forEach(function (key) {
                 var input = validator.querySelector('input[name="' + key + '"]');
@@ -302,7 +389,7 @@
 
             var summaryHint = validator.querySelector('[data-summary-hint]');
             if (summaryHint) summaryHint.textContent = selected === 2
-                ? 'Pronto per avviare la validazione.'
+                ? (validationInProgress ? 'Validazione in corso…' : (preparedReport ? 'Report pronto per l’esportazione.' : 'Controlla i file selezionati e avvia la validazione.'))
                 : 'Carica entrambi i file per avviare la validazione.';
         }
 
@@ -312,83 +399,130 @@
             if (reportOption) reportOption.textContent = reportCheckbox.checked ? 'Tutti gli errori' : 'Solo errori gravi';
         }
 
-        if (validationForm && window.fetch && window.URL && window.URL.createObjectURL) {
-            validationForm.addEventListener('submit', async function (event) {
-                event.preventDefault();
-                var button = validationForm.querySelector('.summary-card button');
-                var buttonLabel = button && button.querySelector('span');
-                var originalLabel = buttonLabel ? buttonLabel.textContent : '';
+        // Il controllo parte solo su richiesta, dopo la scelta di entrambi i file.
+        // Il report rimane in memoria fino al successivo clic su Esporta report Excel.
+        async function validateSelectedFiles() {
+            if (!validationForm || !window.fetch) return;
+            var h1Input = validationForm.querySelector('input[name="h1"]');
+            var h2Input = validationForm.querySelector('input[name="h2"]');
+            if (!h1Input.files.length || !h2Input.files.length || !h1Input.checkValidity() || !h2Input.checkValidity()) return;
+            resetValidationSummary();
+            validationInProgress = true;
+            var requestRevision = validationRevision;
+            var button = validationForm.querySelector('.summary-card button');
+            var buttonLabel = button && button.querySelector('[data-action-label]');
 
+            if (downloadStatus) {
+                downloadStatus.hidden = false;
+                downloadStatus.classList.remove('is-error', 'is-warning', 'is-success');
+                downloadStatus.textContent = 'Elaborazione in corso…';
+            }
+            var outcome = validator.querySelector('[data-validation-outcome]');
+            if (outcome) outcome.textContent = 'Validazione in corso…';
+            if (button) {
+                button.disabled = true;
+                button.classList.remove('is-ready');
+                button.setAttribute('aria-busy', 'true');
+            }
+            if (buttonLabel) buttonLabel.textContent = 'Elaborazione…';
+            updateFileCount();
+
+            try {
+                var response = await fetch(validationForm.action, {
+                    method: 'POST',
+                    body: new FormData(validationForm),
+                    credentials: 'same-origin',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                if (requestRevision !== validationRevision) return;
+
+                if (!response.ok) {
+                    var errorPayload = await response.json().catch(function () { return {}; });
+                    if (requestRevision !== validationRevision) return;
+                    var messages = [];
+                    if (errorPayload.errors) {
+                        Object.keys(errorPayload.errors).forEach(function (key) {
+                            messages = messages.concat(errorPayload.errors[key]);
+                        });
+                        if (errorPayload.errors.h1 || errorPayload.errors.h2) {
+                            var field = errorPayload.errors.h1 ? 'h1' : 'h2';
+                            showUploadError(messages.join(' '), validationForm.querySelector('input[name="' + field + '"]'));
+                        }
+                    }
+                    throw new Error(messages.length ? messages.join(' ') : 'Non è stato possibile completare la validazione. Riprova.');
+                }
+
+                var contentType = response.headers.get('Content-Type') || '';
+                if (contentType.indexOf('spreadsheet') === -1) {
+                    throw new Error('La risposta ricevuta non contiene il report Excel. Riprova.');
+                }
+
+                var report = await response.blob();
+                if (requestRevision !== validationRevision) return;
+                // I totali arrivano con lo stesso download, senza rielaborare i file.
+                // Una risposta non deve aggiornare l'esito se nel frattempo i file cambiano.
+                var errorsHeader = response.headers.get('X-Flussi-H-Errors');
+                var warningsHeader = response.headers.get('X-Flussi-H-Warnings');
+                var pairErrorsHeader = response.headers.get('X-Flussi-H-Pair-Errors');
+                if (requestRevision === validationRevision && /^\d+$/.test(errorsHeader || '') && /^\d+$/.test(warningsHeader || '')) {
+                    showValidationSummary(Number(errorsHeader), Number(warningsHeader));
+                }
+                // L'avviso riguarda le corrispondenze nei record, non il nome del file.
+                // Rimane visibile prima dell'export e si azzera sostituendo un file.
+                var pairWarning = validator.querySelector('[data-pair-warning]');
+                var hasPairErrors = /^\d+$/.test(pairErrorsHeader || '') && Number(pairErrorsHeader) > 0;
+                if (pairWarning) pairWarning.hidden = !hasPairErrors;
+                // L'avviso specifico sostituisce il messaggio generico sugli errori.
+                if (hasPairErrors && downloadStatus) downloadStatus.hidden = true;
+                var disposition = response.headers.get('Content-Disposition') || '';
+                var filenameMatch = disposition.match(/filename\*?=(?:UTF-8''|\")?([^;\"]+)/i);
+                var filename = filenameMatch ? decodeURIComponent(filenameMatch[1].replace(/"/g, '').trim()) : 'report-errori-flusso-h.xlsx';
+                preparedReport = { blob: report, filename: filename };
+                if (downloadStatus && !/^\d+$/.test(errorsHeader || '')) downloadStatus.textContent = 'Validazione completata. Puoi esportare il report Excel.';
+            } catch (error) {
+                if (requestRevision !== validationRevision) return;
                 if (downloadStatus) {
-                    downloadStatus.hidden = false;
-                    downloadStatus.classList.remove('is-error');
-                    downloadStatus.textContent = 'Elaborazione in corso…';
+                    downloadStatus.classList.remove('is-warning', 'is-success');
+                    downloadStatus.classList.add('is-error');
+                    downloadStatus.textContent = error.message || 'Errore durante la validazione. Riprova.';
                 }
-                if (button) {
-                    button.disabled = true;
-                    button.classList.remove('is-ready');
-                    button.setAttribute('aria-busy', 'true');
-                }
-                if (buttonLabel) buttonLabel.textContent = 'Elaborazione…';
-
-                try {
-                    var response = await fetch(validationForm.action, {
-                        method: 'POST',
-                        body: new FormData(validationForm),
-                        credentials: 'same-origin',
-                        headers: {
-                            'Accept': 'application/json',
-                            'X-Requested-With': 'XMLHttpRequest'
-                        }
-                    });
-
-                    if (!response.ok) {
-                        var errorPayload = await response.json().catch(function () { return {}; });
-                        var messages = [];
-                        if (errorPayload.errors) {
-                            Object.keys(errorPayload.errors).forEach(function (key) {
-                                messages = messages.concat(errorPayload.errors[key]);
-                            });
-                            if (errorPayload.errors.h1 || errorPayload.errors.h2) {
-                                var field = errorPayload.errors.h1 ? 'h1' : 'h2';
-                                showUploadError(messages.join(' '), validationForm.querySelector('input[name="' + field + '"]'));
-                            }
-                        }
-                        throw new Error(messages.length ? messages.join(' ') : 'Non è stato possibile completare la validazione. Riprova.');
-                    }
-
-                    var contentType = response.headers.get('Content-Type') || '';
-                    if (contentType.indexOf('spreadsheet') === -1) {
-                        throw new Error('La risposta ricevuta non contiene il report Excel. Riprova.');
-                    }
-
-                    var report = await response.blob();
-                    var disposition = response.headers.get('Content-Disposition') || '';
-                    var filenameMatch = disposition.match(/filename\*?=(?:UTF-8''|\")?([^;\"]+)/i);
-                    var filename = filenameMatch ? decodeURIComponent(filenameMatch[1].replace(/"/g, '').trim()) : 'report-errori-flusso-h.xlsx';
-                    var downloadUrl = URL.createObjectURL(report);
-                    var downloadLink = document.createElement('a');
-                    downloadLink.href = downloadUrl;
-                    downloadLink.download = filename;
-                    downloadLink.style.display = 'none';
-                    document.body.appendChild(downloadLink);
-                    downloadLink.click();
-                    downloadLink.remove();
-                    window.setTimeout(function () { URL.revokeObjectURL(downloadUrl); }, 60000);
-
-                    if (downloadStatus) downloadStatus.textContent = 'Download avviato.';
-                } catch (error) {
-                    if (downloadStatus) {
-                        downloadStatus.classList.add('is-error');
-                        downloadStatus.textContent = error.message || 'Errore durante la validazione. Riprova.';
-                    }
-                } finally {
-                    if (button) {
-                        button.disabled = false;
-                        button.removeAttribute('aria-busy');
-                    }
-                    if (buttonLabel) buttonLabel.textContent = originalLabel;
+                var outcome = validator.querySelector('[data-validation-outcome]');
+                if (outcome) outcome.textContent = 'Validazione non completata';
+            } finally {
+                // Una richiesta precedente non deve cambiare lo stato di quella nuova.
+                if (requestRevision === validationRevision) {
+                    validationInProgress = false;
+                    if (button) button.removeAttribute('aria-busy');
+                    if (buttonLabel) buttonLabel.textContent = 'Avvia validazione';
                     updateFileCount();
+                }
+            }
+        }
+
+        if (validationForm) {
+            validationForm.addEventListener('submit', function (event) {
+                event.preventDefault();
+                if (validationInProgress) return;
+                if (!preparedReport) {
+                    validateSelectedFiles();
+                    return;
+                }
+                // L'export scarica il risultato già pronto: non invia nuovamente i file.
+                var downloadUrl = URL.createObjectURL(preparedReport.blob);
+                var downloadLink = document.createElement('a');
+                downloadLink.href = downloadUrl;
+                downloadLink.download = preparedReport.filename;
+                downloadLink.style.display = 'none';
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                downloadLink.remove();
+                window.setTimeout(function () { URL.revokeObjectURL(downloadUrl); }, 60000);
+                if (downloadStatus) {
+                    downloadStatus.classList.remove('is-error', 'is-warning', 'is-success');
+                    downloadStatus.textContent = 'Download avviato.';
                 }
             });
         }
@@ -409,6 +543,7 @@
             }
 
             input.addEventListener('change', function () {
+                resetValidationSummary();
                 // change viene eseguito sia da Sfoglia sia dopo il drop: accept
                 // da solo non impedisce di trascinare un archivio nell'input.
                 var file = input.files && input.files[0];
@@ -446,6 +581,10 @@
             });
         });
 
-        if (reportCheckbox) reportCheckbox.addEventListener('change', updateReportOption);
+        if (reportCheckbox) reportCheckbox.addEventListener('change', function () {
+            updateReportOption();
+            resetValidationSummary();
+            updateFileCount();
+        });
     </script>
 @endsection
